@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>라마영재학교 - Lama Gifted School</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- [CORE] Variables & Reset --- */
+        :root {
+            --primary: #0f2c25;       /* Deep Forest Green */
+            --primary-light: #1f453b;
+            --accent: #c5a065;        /* Metallic Gold */
+            --principal: #701c1c;     /* President Red (Royal) */
+            --text-dark: #222;
+            --text-gray: #666;
+            --bg-light: #f9f9f9;
+            --white: #fff;
+            --border: #e0e0e0;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --max-width: 1200px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans KR', sans-serif; color: var(--text-dark); background-color: var(--white); line-height: 1.6; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; cursor: pointer; }
+        ul { list-style: none; }
+        button { cursor: pointer; border: none; font-family: inherit; }
+        .serif { font-family: 'Noto Serif KR', serif; }
+        
+        /* --- [LAYOUT] Header & Nav --- */
+        header { position: sticky; top: 0; z-index: 1000; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0,0,0,0.05); transition: 0.3s; }
+        header.scrolled { box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding: 10px 0; }
+        
+        .container { max-width: var(--max-width); margin: 0 auto; padding: 0 20px; }
+        .nav-wrap { display: flex; justify-content: space-between; align-items: center; height: 80px; transition: 0.3s; }
+        
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .logo i { color: var(--accent); font-size: 1.8rem; }
+        
+        .gnb { display: flex; gap: 20px; align-items: center; }
+        .gnb a { font-weight: 600; font-size: 1rem; padding: 10px; position: relative; }
+        .gnb a::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background: var(--accent); transition: 0.3s; transform: translateX(-50%); }
+        .gnb a:hover::after, .gnb a.active::after { width: 100%; }
+        
+        /* Auth Buttons in Header */
+        .auth-menu { margin-left: 20px; display: flex; gap: 10px; font-size: 0.9rem; align-items: center; }
+        .btn-login { border: 1px solid var(--primary); padding: 5px 15px; border-radius: 20px; color: var(--primary); font-weight: bold; }
+        .btn-signup { background: var(--primary); color: #fff; padding: 6px 16px; border-radius: 20px; font-weight: bold; }
+        .user-info { font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .btn-logout { font-size: 0.8rem; color: #888; text-decoration: underline; }
+
+        /* Mobile Menu Button */
+        .mobile-btn { display: none; font-size: 1.5rem; color: var(--primary); background: none; }
+
+        /* --- [SECTION] Common Styles --- */
+        /* [UPDATED] 요청하신 "제가 웹사이트에 꾸민 사진" (Unsplash 이미지) 유지 */
+        .hero {
+            height: 650px; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff;
+            background: url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+        }
+        .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(15,44,37,0.8), rgba(15,44,37,0.5)); }
+        .hero-content { position: relative; z-index: 1; animation: slideUp 1s ease; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 20px; text-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .btn-main { background: var(--accent); color: #fff; padding: 15px 40px; border-radius: 2px; font-weight: bold; font-size: 1.1rem; display: inline-block; margin-top: 30px; }
+        
+        .page-section { display: none; padding: 80px 0; animation: fadeIn 0.5s ease; min-height: 80vh; }
+        .page-section.active { display: block; }
+        .section-title { text-align: center; margin-bottom: 60px; }
+        .section-title h2 { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+        .section-title p { color: var(--text-gray); }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+
+        .card { background: #fff; padding: 30px; border: 1px solid #eee; transition: 0.3s; height: 100%; position: relative;}
+        .card:hover { transform: translateY(-10px); box-shadow: var(--shadow); border-color: var(--accent); }
+
+        /* Form & List Styles (Common) */
+        .apply-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+        .form-box { background: #fff; padding: 40px; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--primary); }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
+        .form-group input:focus { border-color: var(--accent); outline: none; }
+        .btn-submit { width: 100%; background: var(--primary); color: #fff; padding: 15px; font-size: 1.1rem; font-weight: bold; border-radius: 4px; transition: 0.3s; }
+        .btn-submit:hover { background: var(--primary-light); }
+
+        /* --- 테이블 스타일 --- */
+        .list-box { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 8px; 
+            border: 1px solid #eee; 
+            overflow-x: auto; 
+        }
+        .applicant-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background: #fff; 
+            min-width: 400px; 
+        }
+        .applicant-table th { 
+            background: var(--primary); 
+            color: #fff; 
+            padding: 12px 8px; 
+            text-align: center; 
+            font-size: 0.9rem; 
+            white-space: nowrap; 
+        }
+        .applicant-table td { 
+            padding: 12px 8px; 
+            border-bottom: 1px solid #eee; 
+            text-align: center; 
+            font-size: 0.9rem; 
+            color: #555; 
+            white-space: nowrap; 
+        }
+        .applicant-table tr:hover { background: #f0f0f0; }
+        .no-data { text-align: center; padding: 20px; color: #888; }
+        .status-badge { 
+            display: inline-block;
+            background: #2ecc71; 
+            color: white; 
+            padding: 4px 10px; 
+            border-radius: 12px; 
+            font-size: 0.75rem; 
+            white-space: nowrap;
+        }
+        
+        /* 버튼 스타일 */
+        .btn-delete { background: #e74c3c; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap; }
+        .btn-delete:hover { background: #c0392b; }
+        
+        .btn-approve { background: #27ae60; color: white; padding: 5px 8px; border-radius: 4px; font-size: 0.75rem; margin-right: 4px; }
+        .btn-reject { background: #e67e22; color: white; padding: 5px 8px; border-radius: 4px; font-size: 0.75rem; }
+        
+        /* 총장 기능 버튼 */
+        .btn-scholarship { background: var(--accent); color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap; margin-right: 5px; }
+        .btn-scholarship:hover { background: #b08d55; }
+        
+        .btn-emergency {
+            background: #c0392b; color: white; font-weight: bold; border-radius: 4px; padding: 8px 15px; font-size: 0.9rem; border: 2px solid white;
+            box-shadow: 0 0 10px red;
+            animation: pulse 1s infinite; display: none; cursor: pointer;
+        }
+
+        /* 공지사항 컨트롤 버튼 (총장용) */
+        .notice-control-btn {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            margin-left: 5px;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+        }
+        .nc-hide { background: #7f8c8d; }
+        .nc-show { background: #2ecc71; }
+        .nc-del { background: #e74c3c; }
+        .notice-hidden-mark { color: #e74c3c; font-size: 0.8rem; font-weight: bold; margin-right: 5px; }
+        
+        .btn-more {
+            display: block; width: 100%; text-align: center; margin-top: 15px;
+            background: #f1f1f1; border: none; padding: 10px; cursor: pointer; color: #555;
+            font-weight: bold; transition: 0.3s;
+        }
+        .btn-more:hover { background: #ddd; }
+
+        /* Notice Write Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 2000; display: none;
+            justify-content: center; align-items: center;
+        }
+        .modal-box {
+            background: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Notice Detail Styles */
+        .notice-view-box { max-width: 800px; margin: 0 auto; background: #fff; padding: 50px; border: 1px solid #eee; box-shadow: var(--shadow); }
+        .notice-header { border-bottom: 2px solid var(--primary); padding-bottom: 20px; margin-bottom: 30px; }
+        .notice-title { font-size: 1.8rem; font-weight: bold; color: var(--text-dark); margin-bottom: 10px; }
+        .notice-meta { color: #888; font-size: 0.9rem; display: flex; justify-content: space-between; }
+        .notice-body { min-height: 300px; line-height: 1.8; color: #444; margin-bottom: 40px; white-space: pre-line; text-align: left; }
+        .btn-list { background: #666; color: #fff; padding: 10px 30px; border-radius: 2px; }
+
+        /* Calendar Styles */
+        .calendar-wrapper { background: #fff; padding: 20px; box-shadow: var(--shadow); border-radius: 8px; }
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 10px; background: var(--primary); color: #fff; border-radius: 4px; }
+        .cal-header button { background: none; color: #fff; font-size: 1.2rem; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+        .cal-day-header { font-weight: bold; padding: 10px 0; background: #eee; border-bottom: 1px solid #ddd; }
+        .cal-day { border-bottom: 1px solid #eee; border-right: 1px solid #eee; min-height: 100px; padding: 5px; text-align: left; position: relative; }
+        .cal-day:nth-child(7n+1) { color: #e74c3c; } 
+        .cal-day:nth-child(7n) { color: #3498db; }
+        .cal-date-num { font-weight: bold; margin-bottom: 5px; display: block; }
+        .cal-event { display: block; background: var(--accent); color: white; font-size: 0.75rem; padding: 2px 4px; border-radius: 2px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cal-today { background: rgba(197, 160, 101, 0.1); }
+
+        /* Teacher Card Styles */
+        .teacher-card { text-align: center; padding: 30px; border: 1px solid #eee; background: #fff; transition: 0.3s; position: relative; overflow: hidden; }
+        .teacher-card:hover { transform: translateY(-10px); box-shadow: var(--shadow); border-color: var(--accent); }
+        .teacher-name { font-size: 1.4rem; font-weight: bold; color: var(--primary); margin-bottom: 10px; margin-top: 10px; }
+        .teacher-subject { color: var(--accent); font-weight: 600; margin-bottom: 15px; font-size: 1rem; border-bottom: 1px solid #eee; padding-bottom: 10px; display: inline-block; }
+        .teacher-desc { font-size: 0.9rem; color: #666; margin-bottom: 20px; height: 40px; }
+        .teacher-quote { font-family: 'Noto Serif KR', serif; font-style: italic; color: var(--principal); background: #fdf5e6; padding: 15px; border-radius: 5px; font-size: 0.9rem; position: relative; }
+        .teacher-quote::before { content: '"'; font-size: 2rem; position: absolute; top: -10px; left: 5px; opacity: 0.3; }
+
+        /* Login & Signup Page Styles */
+        .auth-container { max-width: 450px; margin: 0 auto; background: #fff; padding: 50px; border-radius: 8px; box-shadow: var(--shadow); text-align: center; border: 1px solid #eee; }
+        .auth-title { font-family: 'Noto Serif KR', serif; font-size: 2rem; color: var(--primary); margin-bottom: 30px; }
+
+        /* Roles & Permissions Classes */
+        .admin-only { display: none !important; }
+        .principal-only { display: none !important; }
+        
+        .show-admin { display: inline-block !important; }
+        .show-admin-block { display: block !important; }
+        .show-principal { display: inline-block !important; }
+        .show-principal-block { display: block !important; }
+        
+        td.admin-only.show-admin, th.admin-only.show-admin { display: table-cell !important; }
+        td.principal-only.show-principal, th.principal-only.show-principal { display: table-cell !important; }
+
+        /* Emergency Overlay */
+        #emergencyOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(189, 21, 21, 0.9); z-index: 9999; 
+            display: none; animation: flash 0.5s infinite; text-align: center; padding-top: 20%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { height: 400px; }
+            .hero h1 { font-size: 2rem; }
+            .gnb { 
+                display: none; 
+                position: absolute; 
+                top: 80px; 
+                left: 0; 
+                width: 100%; 
+                background: #fff; 
+                flex-direction: column; 
+                padding: 20px; 
+                gap: 10px; 
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+            }
+            .gnb.active { display: flex; animation: slideDown 0.3s forwards; }
+            .mobile-btn { display: block; }
+            .grid-3, .grid-2, .apply-wrapper, .grid-4 { grid-template-columns: 1fr; }
+            .auth-menu { margin: 10px 0; justify-content: center; flex-direction: column; }
+            .cal-day { min-height: 60px; font-size: 0.8rem; }
+            .list-box { padding: 15px; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); } 70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); } }
+        @keyframes flash { 0% { background: rgba(189, 21, 21, 0.9); } 50% { background: rgba(100, 0, 0, 0.95); } 100% { background: rgba(189, 21, 21, 0.9); } }
+    </style>
+</head>
+<body>
+
+    <div id="emergencyOverlay">
+        <div style="color:white; font-size:4rem; font-weight:bold; text-shadow:2px 2px 10px black; margin-bottom:20px;">🚨 긴급 소집 🚨</div>
+        <div style="color:white; font-size:2rem;">전교생 및 교직원은 즉시 운동장으로 집합하십시오.</div>
+    </div>
+
+    <div id="noticeModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 class="serif" style="margin-bottom:20px; color:var(--primary);">새 공지사항 작성</h3>
+            <div class="form-group">
+                <label>제목</label>
+                <input type="text" id="newNoticeTitle" placeholder="제목을 입력하세요">
+            </div>
+            <div class="form-group">
+                <label>내용</label>
+                <textarea id="newNoticeContent" rows="5" placeholder="내용을 입력하세요"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button onclick="closeNoticeModal()" style="padding:10px 20px; background:#ccc; border-radius:4px;">취소</button>
+                <button onclick="saveNewNotice()" style="padding:10px 20px; background:var(--primary); color:white; border-radius:4px;">등록</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loader">
+        <i class="fas fa-university fa-3x" style="margin-bottom: 20px;"></i>
+        <h2 class="serif">LAMA SCHOOL</h2>
+        <p style="opacity: 0.7;">Loading System...</p>
+    </div>
+
+    <header id="mainHeader">
+        <div class="container nav-wrap">
+            <a href="#" onclick="showPage('home')" class="logo">
+                <i class="fas fa-book-reader"></i> 라마영재학교
+            </a>
+            <button class="mobile-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+            <nav>
+                <ul class="gnb" id="gnbMenu">
+                    <li><a href="#" onclick="showPage('home')" class="active">학교홈</a></li>
+                    <li><a href="#" onclick="showPage('about')">학교소개</a></li>
+                    <li><a href="#" onclick="showPage('teachers')">선생님</a></li>
+                    <li><a href="#" onclick="showPage('academics')">교육과정</a></li>
+                    
+                    <li><a href="#" onclick="showPage('dormitory')"><i class="fas fa-lock" style="font-size:0.8rem; margin-right:5px; color:#aaa;"></i>기숙사</a></li>
+                    <li><a href="#" onclick="showPage('apply')"><i class="fas fa-lock" style="font-size:0.8rem; margin-right:5px; color:#aaa;"></i>원서접수</a></li>
+                    
+                    <li class="admin-only" id="adminMenuLink"><a href="#" onclick="showPage('members')" style="color:red;"><i class="fas fa-users-cog"></i> 회원관리</a></li>
+                    <li class="principal-only" id="secretMenuLink"><a href="#" onclick="showPage('secret-vault')" style="color:var(--principal);"><i class="fas fa-user-secret"></i> 비밀금고</a></li>
+
+                    <li id="authSection" class="auth-menu">
+                        </li>
+                    
+                    <li class="principal-only" id="emergencyBtnLi" style="margin-left:10px;">
+                        <button onclick="triggerEmergency()" class="btn-emergency"><i class="fas fa-bullhorn"></i> 긴급소집</button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="home" class="page-section active" style="padding: 0;">
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="serif">깊이 있는 사유,<br>세상을 읽는 눈</h1>
+                <p style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 30px;">대한민국 0.1%를 위한 인문학 중심 교육의 요람</p>
+                <button onclick="showPage('apply')" class="btn-main">2027 신입생 원서접수 바로가기</button>
+            </div>
+        </section>
+        
+        <section class="container" style="padding: 80px 20px;">
+            <div class="section-title">
+                <h2 class="serif">LAMA NEWS</h2>
+                <p>학교의 새로운 소식과 공지사항</p>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                        <i class="fas fa-bullhorn" style="font-size:2rem; color:var(--primary);"></i>
+                        <button class="principal-only" onclick="openNoticeModal()" style="background:var(--primary); color:white; padding:5px 10px; border-radius:4px; font-size:0.8rem;"><i class="fas fa-pen"></i> 글쓰기</button>
+                    </div>
+                    <h3 class="serif">공지사항</h3>
+                    
+                    <ul id="mainNoticeList" style="list-style: none; line-height: 2; margin-top:10px;">
+                        </ul>
+                    
+                    <button id="btnNoticeMore" class="btn-more" onclick="expandNotices()" style="display:none;">더보기 +</button>
+                </div>
+
+                <div class="card" onclick="showPage('calendar')" style="cursor: pointer;">
+                    <i class="fas fa-calendar-alt" style="font-size:2rem; color:var(--primary); margin-bottom:15px;"></i>
+                    <h3 class="serif">학사일정 (클릭)</h3>
+                    <p><strong>2026 ~ 2029</strong><br>전체 학사 일정 보기</p>
+                    <p style="font-size:0.9rem; color:#888; margin-top:10px;">클릭하여 4개년 계획을 확인하세요.</p>
+                </div>
+                <div class="card" style="background:var(--primary); color:#fff; border:none;">
+                    <i class="fas fa-link" style="font-size:2rem; color:var(--accent); margin-bottom:15px;"></i>
+                    <h3 class="serif" style="color:white;">Quick Link</h3>
+                    <p onclick="checkCompetition()" style="cursor:pointer; margin-top:10px;">> 실시간 경쟁률 확인</p>
+                    <p onclick="showPage('dormitory')" style="cursor:pointer; margin-top:10px;">> 기숙사 입사 신청 (로그인 필수)</p>
+                    <p onclick="showPage('academics')" style="cursor:pointer; margin-top:10px;">> 교육과정 보기</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <main id="login" class="page-section">
+        <div class="container">
+            <div class="auth-container">
+                <h2 class="auth-title">LOGIN</h2>
+                <p style="color:#666; margin-bottom:20px; font-size:0.9rem;">학생 또는 관리자 계정으로 로그인하세요.</p>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>아이디</label>
+                        <input type="text" id="loginId" placeholder="아이디 입력" required>
+                    </div>
+                    <div class="form-group">
+                        <label>비밀번호</label>
+                        <input type="password" id="loginPw" placeholder="비밀번호 입력" required>
+                    </div>
+                    <button type="submit" class="btn-submit">로그인</button>
+                </form>
+                <div style="margin-top: 20px; font-size: 0.9rem;">
+                    계정이 없으신가요? <a onclick="showPage('signup')" style="color:var(--primary); font-weight:bold; text-decoration:underline;">회원가입</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="signup" class="page-section">
+        <div class="container">
+            <div class="auth-container">
+                <h2 class="auth-title">SIGN UP</h2>
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label>이름</label>
+                        <input type="text" id="regName" placeholder="실명을 입력하세요" required>
+                    </div>
+                    <div class="form-group">
+                        <label>아이디</label>
+                        <input type="text" id="regId" placeholder="사용할 아이디" required>
+                    </div>
+                    <div class="form-group">
+                        <label>비밀번호</label>
+                        <input type="password" id="regPw" placeholder="비밀번호" required>
+                    </div>
+                    <button type="submit" class="btn-submit" style="background:var(--accent);">가입하기</button>
+                </form>
+                <div style="margin-top: 20px; font-size: 0.9rem;">
+                    이미 계정이 있으신가요? <a onclick="showPage('login')" style="color:var(--primary); font-weight:bold; text-decoration:underline;">로그인</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="members" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif" style="color:#e74c3c;">[관리자] 회원 관리</h2>
+                <p>사이트에 가입한 모든 회원의 목록입니다.</p>
+            </div>
+            <div class="list-box">
+                <table class="applicant-table">
+                    <thead><tr><th>이름</th><th>아이디</th><th>비밀번호</th><th>구분</th><th>관리</th></tr></thead>
+                    <tbody id="memberListBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <main id="about" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif">학교 소개</h2>
+                <p>진리를 탐구하고 인격을 도야하는 배움의 공동체</p>
+            </div>
+            <div class="grid-2" style="align-items: center;">
+                <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Library" style="width: 100%; border-radius: 5px; box-shadow: var(--shadow);">
+                <div>
+                    <h3 class="serif" style="font-size: 2rem; color: var(--primary); margin-bottom: 20px;">학교장 인사말</h3>
+                    <p style="line-height: 1.8; margin-bottom: 20px; color: #555;">
+                        본교는 단순한 입시 위주의 교육을 넘어, 인문학적 소양과 논리적 사고력을 갖춘 미래의 리더를 양성합니다.
+                    </p>
+                    <div style="font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-top: 20px;">President First Lama</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="secret-vault" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif" style="color:var(--principal);">TOP SECRET</h2>
+                <p>총장 전용 비밀 데이터 (인가받지 않은 접근 불허)</p>
+            </div>
+            
+            <div class="grid-2" style="margin-bottom: 30px;">
+                <div class="card" style="border: 2px solid var(--principal);">
+                    <h3 class="serif" style="color:var(--principal);">🏫 학교 발전 기금 현황</h3>
+                    <p style="font-size: 2rem; font-weight: bold;">₩ 52,000,000,000</p>
+                    <p style="color:#666;">전년 대비 12% 증가</p>
+                </div>
+                <div class="card" style="border: 2px solid var(--principal);">
+                    <h3 class="serif" style="color:var(--principal);">🕴 차기 영재 발굴 명단</h3>
+                    <ul style="margin-top:20px;">
+                        <li>- 관악중 김철수 (IQ 156)</li>
+                        <li>- 대치중 이영희 (언어영재)</li>
+                        <li>- 부산중 박지성 (논술천재)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card" style="border: 3px solid black; background:#fff0f0;">
+                <h3 class="serif" style="color:black;"><i class="fas fa-skull"></i> 블랙리스트 관리 (Blacklist)</h3>
+                <p style="font-size:0.9rem; color:#555; margin-bottom:15px;">학교에 해를 끼치는 인물을 선정하여 감시 명단에 등록합니다.</p>
+                
+                <div style="display:flex; gap:10px; margin-bottom:20px;">
+                    <select id="blacklistTarget" class="form-group" style="margin-bottom:0; flex:1;">
+                        <option value="">-- 살생부 대상 선택 --</option>
+                        </select>
+                    <button onclick="addToBlacklist()" style="background:black; color:white; padding:10px 20px; border-radius:4px; font-weight:bold;">등록</button>
+                </div>
+
+                <div style="background:white; padding:15px; border:1px solid #ccc; min-height:100px;">
+                    <h4 style="margin-bottom:10px; font-size:0.9rem;">[등록된 위험 인물]</h4>
+                    <ul id="blacklistDisplay" style="list-style:disc; padding-left:20px; color:darkred;">
+                        </ul>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <main id="teachers" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif">선생님 소개</h2>
+                <p>라마영재학교를 이끄는 12인의 위대한 스승님들</p>
+            </div>
+            <div id="teacherList" class="grid-4">
+                </div>
+        </div>
+    </main>
+
+    <main id="calendar" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif">학사 일정 (2026~2029)</h2>
+                <p>학교의 주요 행사 및 시험 일정을 확인하세요</p>
+            </div>
+            
+            <div class="calendar-wrapper">
+                <div class="cal-header">
+                    <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <h2 id="calTitle" style="margin:0; font-size:1.5rem;">2026년 2월</h2>
+                    <button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="cal-grid">
+                    <div class="cal-day-header" style="color:#e74c3c">일</div>
+                    <div class="cal-day-header">월</div>
+                    <div class="cal-day-header">화</div>
+                    <div class="cal-day-header">수</div>
+                    <div class="cal-day-header">목</div>
+                    <div class="cal-day-header">금</div>
+                    <div class="cal-day-header" style="color:#3498db">토</div>
+                </div>
+                
+                <div id="calendarBody" class="cal-grid">
+                    </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="academics" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif">교육 과정</h2>
+                <p>체계적이고 깊이 있는 3개년 커리큘럼</p>
+            </div>
+            <div class="grid-3">
+                <div class="card">
+                    <h3 class="serif">1학년 (Foundation)</h3>
+                    <p>문해력 기초와 독서 습관 형성</p>
+                </div>
+                <div class="card">
+                    <h3 class="serif">2학년 (Intensive)</h3>
+                    <p>심화 독해와 융합적 사고</p>
+                </div>
+                <div class="card">
+                    <h3 class="serif">3학년 (Mastery)</h3>
+                    <p>실전 문제 해결 및 대입 준비</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="notice-view" class="page-section">
+        <div class="container">
+            <div class="notice-view-box">
+                <div class="notice-header">
+                    <h2 class="notice-title" id="noticeTitle">공지사항 제목</h2>
+                    <div class="notice-meta">
+                        <span id="noticeDate">Date</span>
+                        <span>조회수: <span id="noticeHits">0</span></span>
+                    </div>
+                </div>
+                <div class="notice-body" id="noticeContent"></div>
+                <div style="text-align: center;">
+                    <button onclick="showPage('home')" class="btn-list">목록으로</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="dormitory" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif">기숙사 입사 신청</h2>
+                <p>Dormitory Application System (회원 전용)</p>
+            </div>
+
+            <div class="apply-wrapper">
+                <div class="form-box">
+                    <h3 class="serif" style="margin-bottom:20px; color:var(--primary); border-bottom:2px solid var(--accent); padding-bottom:10px;">입사 신청서 작성</h3>
+                    <form onsubmit="submitDormitory(event)">
+                        <div class="form-group">
+                            <label>학생 성명 (자동입력)</label>
+                            <input type="text" id="dormName" readonly style="background:#f0f0f0;">
+                        </div>
+                        <div class="form-group">
+                            <label>희망 호실 유형</label>
+                            <select id="dormType">
+                                <option value="2인실">2인 1실 (A동)</option>
+                                <option value="4인실">4인 1실 (B동)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-submit" style="background:#556B2F;">기숙사 신청 완료</button>
+                    </form>
+                </div>
+                <div class="list-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 class="serif" style="color:var(--primary);">실시간 신청 현황</h3>
+                        <p style="font-size:0.8rem; color:#888;">(서버 데이터 로딩중...)</p>
+                    </div>
+                    <table class="applicant-table">
+                        <thead>
+                            <tr>
+                                <th>이름</th>
+                                <th>희망유형</th>
+                                <th>신청시간</th>
+                                <th>상태</th>
+                                <th class="principal-only show-principal">총장 승인</th>
+                                <th class="admin-only show-admin">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dormListBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="apply" class="page-section">
+        <div class="container">
+            <div class="section-title">
+                <h2 class="serif">2027학년도 입학 원서 접수</h2>
+                <p>Application for Admission 2027 (회원 전용)</p>
+            </div>
+            <div class="apply-wrapper">
+                <div class="form-box">
+                    <h3 class="serif" style="margin-bottom:20px; color:var(--primary); border-bottom:2px solid var(--accent); padding-bottom:10px;">지원자 정보 입력</h3>
+                    <form id="applicationForm" onsubmit="submitApplication(event)">
+                        <div class="form-group">
+                            <label>성명 (자동입력)</label>
+                            <input type="text" id="appName" readonly style="background:#f0f0f0;">
+                        </div>
+                        <div class="form-group">
+                            <label>출신 중학교</label>
+                            <input type="text" id="appSchool" placeholder="예: 한국중학교" required>
+                        </div>
+                        <div class="form-group">
+                            <label>연락처</label>
+                            <input type="tel" id="appPhone" placeholder="010-1234-5678" required>
+                        </div>
+                        <button type="submit" class="btn-submit">원서 접수하기</button>
+                    </form>
+                </div>
+                <div class="list-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 class="serif" style="color:var(--primary);">실시간 지원 현황</h3>
+                        <p style="font-size:0.8rem; color:#888;">(서버 데이터 로딩중...)</p>
+                    </div>
+                    <table class="applicant-table">
+                        <thead>
+                            <tr>
+                                <th>수험번호</th>
+                                <th>이름</th>
+                                <th>중학교</th>
+                                <th>상태</th>
+                                <th class="admin-only show-admin">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicantListBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="background: #222; color: #888; padding: 60px 0; margin-top: 80px;">
+        <div class="container" style="text-align: center;">
+            <div class="serif" style="color: #fff; font-size: 1.2rem; margin-bottom: 20px;">학교법인 라마학원 라마영재학교</div>
+            <p>서울특별시 종로구 북촌로 123-45 | 교무실: 02-123-4567</p>
+            <p style="margin-top:10px; font-size:0.8rem;">© 2027 Lama School. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- [API] Sheetbest 연결 설정 ---
+        const API_URL = "https://api.sheetbest.com/sheets/0116d483-2bb1-434d-84d1-d1a43b2d105e";
+
+        // --- [DATA] 공지사항 관리 (localStorage 기반) ---
+        // 2027년 날짜 수정 요청 반영됨
+        const defaultNotices = [
+            { 
+                id: 1,
+                title: "[필독] 2027학년도 원서접수 시스템 오픈", 
+                date: "2025.10.14", 
+                hits: "3,542", 
+                isVisible: true,
+                content: `안녕하십니까, 라마영재학교 입학관리처입니다.\n\n2027학년도 신입생 선발을 위한 온라인 원서접수 시스템이 오픈되었습니다.\n\n1. 접수 기간: 2025.10.15(월) ~ 10.20(토)\n2. 대상: 2027학년도 입학 희망자\n3. 전형료: 무료\n\n기간 내에 반드시 접수를 완료해 주시기 바랍니다.` 
+            },
+            { 
+                id: 2,
+                title: "2027학년도 신입생 모집요강 확정", 
+                date: "2025.09.01", 
+                hits: "5,120", 
+                isVisible: true,
+                content: `2027학년도 신입생 모집요강이 확정되었습니다.\n\n[모집 인원]\n- 일반 전형: 80명\n- 사회통합 전형: 20명\n\n올해는 심층 면접 비중이 확대되었으니 참고 바랍니다.` 
+            },
+            { 
+                id: 3,
+                title: "기숙사 입사 준비물 안내", 
+                date: "2027.01.20", // 2027년 1월
+                hits: "980", 
+                isVisible: true,
+                content: `2027학년도 신입생 기숙사 입사를 환영합니다.\n\n[필수 지참 품목]\n- 침구류, 세면도구, 실내화\n- 개인 노트북\n\n[반입 금지]\n- 전열기구 절대 반입 금지\n\n입사일: 2027.02.25(목) 14:00` // 2027년 2월
+            }
+        ];
+
+        let notices = [];
+        let isExpanded = false; // 더보기 상태
+
+        function initNoticeDB() {
+            const saved = localStorage.getItem('noticeDB');
+            if (saved) {
+                notices = JSON.parse(saved);
+            } else {
+                notices = defaultNotices;
+                localStorage.setItem('noticeDB', JSON.stringify(notices));
+            }
+        }
+
+        function saveNotices() {
+            localStorage.setItem('noticeDB', JSON.stringify(notices));
+            renderMainNotices();
+        }
+
+        function renderMainNotices() {
+            const listEl = document.getElementById('mainNoticeList');
+            const btnMore = document.getElementById('btnNoticeMore');
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const isPrincipal = currentUser && currentUser.role === 'principal';
+
+            listEl.innerHTML = '';
+
+            // 필터링: 총장이 작성한 것(새로 추가된 것 포함)은 누구나 볼 수 있어야 함
+            // isVisible이 false인 것은 '숨김' 처리된 것이므로 총장만 봄
+            let displayList = notices.filter(n => n.isVisible || isPrincipal);
+
+            // 더보기 로직: 펼쳐지지 않았으면 최대 3개, 펼쳐졌으면 전부
+            let limit = isExpanded ? displayList.length : 3;
+            let itemsToShow = displayList.slice(0, limit);
+
+            if (displayList.length > 3 && !isExpanded) {
+                btnMore.style.display = 'block';
+                btnMore.innerText = '더보기 +';
+            } else if (displayList.length > 3 && isExpanded) {
+                btnMore.style.display = 'block';
+                btnMore.innerText = '접기 -';
+            } else {
+                btnMore.style.display = 'none';
+            }
+
+            itemsToShow.forEach(n => {
+                let lockIcon = '';
+                let controls = '';
+                
+                // 총장에게만 보이는 표식 및 컨트롤
+                if (isPrincipal) {
+                    if (!n.isVisible) lockIcon = '<span class="notice-hidden-mark"><i class="fas fa-lock"></i>(비공개)</span>';
+                    
+                    controls = `
+                        <button onclick="toggleNoticeVisible(${n.id})" class="notice-control-btn ${n.isVisible ? 'nc-hide' : 'nc-show'}">
+                            ${n.isVisible ? '숨김' : '공개'}
+                        </button>
+                        <button onclick="deleteNotice(${n.id})" class="notice-control-btn nc-del">삭제</button>
+                    `;
+                }
+
+                listEl.innerHTML += `
+                    <li style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f0f0f0; padding:5px 0;">
+                        <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            ${lockIcon} <a onclick="openNotice(${n.id})" style="cursor:pointer;">• ${n.title}</a>
+                        </div>
+                        <div style="flex-shrink:0;">
+                           ${controls}
+                        </div>
+                    </li>
+                `;
+            });
+        }
+
+        function expandNotices() {
+            isExpanded = !isExpanded;
+            renderMainNotices();
+        }
+
+        // --- [총장 기능] 공지사항 CRUD ---
+        function openNoticeModal() {
+            document.getElementById('newNoticeTitle').value = '';
+            document.getElementById('newNoticeContent').value = '';
+            document.getElementById('noticeModal').style.display = 'flex';
+        }
+        function closeNoticeModal() {
+            document.getElementById('noticeModal').style.display = 'none';
+        }
+
+        function saveNewNotice() {
+            const title = document.getElementById('newNoticeTitle').value;
+            const content = document.getElementById('newNoticeContent').value;
+            if(!title || !content) { alert('제목과 내용을 모두 입력해주세요.'); return; }
+
+            const newId = notices.length > 0 ? Math.max(...notices.map(n => n.id)) + 1 : 1;
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()}`;
+
+            notices.unshift({
+                id: newId,
+                title: title,
+                date: dateStr,
+                hits: 0,
+                isVisible: true, // 기본적으로 모두에게 보임
+                content: content
+            });
+
+            saveNotices();
+            closeNoticeModal();
+            alert('공지사항이 등록되었습니다.');
+        }
+
+        function toggleNoticeVisible(id) {
+            const target = notices.find(n => n.id === id);
+            if(target) {
+                target.isVisible = !target.isVisible;
+                saveNotices();
+            }
+        }
+
+        function deleteNotice(id) {
+            if(!confirm('정말 삭제하시겠습니까?')) return;
+            notices = notices.filter(n => n.id !== id);
+            saveNotices();
+        }
+
+        function openNotice(id) {
+            const data = notices.find(n => n.id === id);
+            if(data) {
+                // 조회수 증가 (단순 구현)
+                data.hits = parseInt(data.hits) + 1;
+                saveNotices(); // 조회수 저장
+
+                document.getElementById('noticeTitle').innerText = data.title;
+                document.getElementById('noticeDate').innerText = data.date;
+                document.getElementById('noticeHits').innerText = data.hits;
+                document.getElementById('noticeContent').innerText = data.content;
+                showPage('notice-view');
+            }
+        }
+
+
+        // --- [DATA] 선생님 데이터 (요청하신 대로 수정됨) ---
+        const teacherDB = [
+            { name: "서지호 선생님", subject: "총장 / 현대수학", desc: "라마대학교 수학과 석/박사,라마대학교 수석 입학 및 수석 졸업", quote: "라마수학은 민족의 얼이자 정신입니다." },
+            { name: "곽시윤 선생님", subject: "현대문학 / 국어", desc: "라마대학교 국문과 석/박사,라마대학교 수석 입학 및 수석 졸업", quote: "형태소 하나에 라마의 털결이 담겨있습니다." },
+            { name: "박인수 선생님", subject: "현대소설 / 비평", desc: "라마대학교 국문학 박사 수료", quote: "허구를 통해 진실을 꿰뚫어 보세요." },
+            { name: "최아리 선생님", subject: "독서 / 논술", desc: "라마대학교 철학/국문학 복수전공", quote: "논리가 없으면 설득도 없습니다." },
+            { name: "정시수 선생님", subject: "고전시가", desc: "라마언어중앙연구원 연구원 출신", quote: "옛 노래의 운율을 느껴보세요." },
+            { name: "한기윤 선생님", subject: "문학비평", desc: "라마대학교 문학과 수석 졸업", quote: "비판적 사고가 세상을 바꿉니다." },
+            { name: "오길수 선생님", subject: "화법과 작문", desc: "전국 토론대회 지도교사상", quote: "말 한마디로 천냥 빚을 갚습니다." },
+            { name: "강서인 선생님", subject: "창의적 글쓰기", desc: "베스트셀러 에세이 작가", quote: "글쓰기는 영혼을 다듬는 일입니다." },
+            { name: "윤예서 선생님", subject: "언어와 매체", desc: "라마대학교 신문방송학과 겸임교수", quote: "미디어의 홍수 속에서 길을 찾읍시다." },
+            { name: "임수아 선생님", subject: "수필 창작", desc: "라마대학교 문예창작학과 졸업", quote: "일상의 소소함이 예술이 됩니다." },
+            { name: "장서율 선생님", subject: "라마 고전 읽기", desc: "라마대학교 독서교육학 박사", quote: "책 속에 길이 있습니다." },
+            { name: "송원호 선생님", subject: "토론 실습", desc: "라마회 대학생 토론대회 대상", quote: "다름을 인정하는 것이 지성입니다." }
+        ];
+
+        // --- [CALENDAR] 스마트 달력 로직 (2026 ~ 2029) ---
+        let currYear = new Date().getFullYear();
+        let currMonth = new Date().getMonth() + 1; 
+
+        function getSchoolEvents(year, month) {
+            const events = [];
+            const addSmartEvent = (d, title) => {
+                let dateObj = new Date(year, month - 1, d);
+                let dayOfWeek = dateObj.getDay(); 
+                if (dayOfWeek === 0) { d += 1; title += " (순연)"; } 
+                else if (dayOfWeek === 6) { d += 2; title += " (순연)"; }
+                events.push({ day: d, title: title });
+            };
+
+            if(month === 3) addSmartEvent(2, "입학식");
+            if(month === 11) {
+                let firstDay = new Date(year, 10, 1).getDay();
+                let firstThurs = 1 + (4 - firstDay + 7) % 7;
+                let suneungDay = firstThurs + 14; 
+                events.push({ day: suneungDay, title: "수능 (휴업)" });
+            }
+            if(month === 5) addSmartEvent(15, "체육대회");
+            if(month === 7) addSmartEvent(20, "여름방학식");
+            if(month === 8) addSmartEvent(16, "개학식");
+            if(month === 10) addSmartEvent(15, "중간고사");
+            if(month === 12) addSmartEvent(24, "겨울축제");
+            
+            return events;
+        }
+
+        function renderCalendar() {
+            const calBody = document.getElementById('calendarBody');
+            const calTitle = document.getElementById('calTitle');
+            
+            calTitle.innerText = `${currYear}년 ${currMonth}월`;
+            calBody.innerHTML = '';
+
+            const firstDay = new Date(currYear, currMonth - 1, 1).getDay(); 
+            const lastDate = new Date(currYear, currMonth, 0).getDate(); 
+            const today = new Date();
+            const events = getSchoolEvents(currYear, currMonth);
+
+            for(let i=0; i<firstDay; i++) {
+                calBody.innerHTML += `<div class="cal-day" style="background:#f9f9f9;"></div>`;
+            }
+            for(let i=1; i<=lastDate; i++) {
+                let isToday = (today.getFullYear() === currYear && (today.getMonth()+1) === currMonth && today.getDate() === i) ? 'cal-today' : '';
+                let eventHtml = '';
+                const dayEvent = events.find(e => e.day === i);
+                if(dayEvent) eventHtml = `<span class="cal-event">${dayEvent.title}</span>`;
+                calBody.innerHTML += `<div class="cal-day ${isToday}"><span class="cal-date-num">${i}</span>${eventHtml}</div>`;
+            }
+        }
+
+        function changeMonth(delta) {
+            currMonth += delta;
+            if(currMonth > 12) { currMonth = 1; currYear++; }
+            if(currMonth < 1) { currMonth = 12; currYear--; }
+            if(currYear > 2029) { currYear = 2029; currMonth = 12; alert("학사일정은 2029년까지만 제공됩니다."); }
+            renderCalendar();
+        }
+
+        // 1. 초기 실행
+        window.onload = function() {
+            setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 800);
+            initNoticeDB(); // 공지사항 초기화
+            updateAuthUI();
+            renderCalendar();
+            
+            renderApplicants();
+            renderDormApplicants();
+            renderTeachers();
+            initBlacklist();
+        };
+
+        // 2. 선생님 렌더링
+        function renderTeachers() {
+            const list = document.getElementById('teacherList');
+            list.innerHTML = "";
+            teacherDB.forEach(t => {
+                list.innerHTML += `
+                    <div class="teacher-card">
+                        <div class="teacher-name">${t.name}</div>
+                        <div class="teacher-subject">${t.subject}</div>
+                        <div class="teacher-desc">${t.desc}</div>
+                        <div class="teacher-quote">${t.quote}</div>
+                    </div>
+                `;
+            });
+            updateBlacklistSelect();
+        }
+
+        // 3. 블랙리스트 기능
+        function initBlacklist() { renderBlacklist(); }
+
+        function updateBlacklistSelect() {
+            const select = document.getElementById('blacklistTarget');
+            select.innerHTML = '<option value="">-- 살생부 대상 선택 --</option>';
+            teacherDB.forEach(t => { select.innerHTML += `<option value="${t.name} (교사)">[교사] ${t.name}</option>`; });
+            const userDB = JSON.parse(localStorage.getItem('userDB')) || [];
+            if (userDB.length > 0) {
+                userDB.forEach(u => { select.innerHTML += `<option value="${u.name} (학생/ID:${u.id})">[학생] ${u.name} (${u.id})</option>`; });
+            } else {
+                select.innerHTML += `<option disabled>[학생] 가입된 회원이 없습니다</option>`;
+            }
+        }
+
+        function addToBlacklist() {
+            const target = document.getElementById('blacklistTarget').value;
+            if(!target) { alert("대상을 선택하세요."); return; }
+            let list = JSON.parse(localStorage.getItem('blacklist')) || [];
+            if(list.includes(target)) { alert("이미 등록된 인물입니다."); return; }
+            list.push(target);
+            localStorage.setItem('blacklist', JSON.stringify(list));
+            alert(`'${target}'을(를) 블랙리스트에 추가했습니다.`);
+            renderBlacklist();
+        }
+
+        function renderBlacklist() {
+            const listUl = document.getElementById('blacklistDisplay');
+            const list = JSON.parse(localStorage.getItem('blacklist')) || [];
+            listUl.innerHTML = "";
+            if(list.length === 0) listUl.innerHTML = "<li>등록된 인물이 없습니다.</li>";
+            list.forEach(item => {
+                listUl.innerHTML += `<li>${item} <button onclick="removeFromBlacklist('${item}')" style="font-size:0.7rem; color:red; border:1px solid red; background:none; cursor:pointer;">[해제]</button></li>`;
+            });
+        }
+
+        function removeFromBlacklist(target) {
+            let list = JSON.parse(localStorage.getItem('blacklist')) || [];
+            list = list.filter(i => i !== target);
+            localStorage.setItem('blacklist', JSON.stringify(list));
+            renderBlacklist();
+        }
+
+        // 4. SPA 페이지 전환
+        function showPage(pageId) {
+            const restrictedPages = ['apply', 'dormitory', 'members', 'secret-vault'];
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+
+            if (restrictedPages.includes(pageId)) {
+                if (!user) { alert('🚫 로그인이 필요한 서비스입니다.'); showPage('login'); return; }
+                if (pageId === 'members' && user.role !== 'admin' && user.role !== 'principal') { alert('🚫 관리자만 접근 가능합니다.'); return; }
+                if (pageId === 'secret-vault' && user.role !== 'principal') { alert('🚫 총장님만 접근 가능합니다.'); return; }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('gnbMenu').classList.remove('active');
+            
+            if(user && (pageId === 'apply' || pageId === 'dormitory')) {
+                if(document.getElementById('appName')) document.getElementById('appName').value = user.name;
+                if(document.getElementById('dormName')) document.getElementById('dormName').value = user.name;
+                
+                if(pageId === 'apply') renderApplicants();
+                if(pageId === 'dormitory') renderDormApplicants();
+            }
+            if(pageId === 'members') renderMembers(); 
+            if(pageId === 'calendar') renderCalendar();
+            if(pageId === 'secret-vault') updateBlacklistSelect();
+        }
+
+        function toggleMenu() { document.getElementById('gnbMenu').classList.toggle('active'); }
+
+        // --- AUTH ---
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const id = document.getElementById('regId').value;
+            const pw = document.getElementById('regPw').value;
+            let userDB = JSON.parse(localStorage.getItem('userDB')) || [];
+            if(userDB.find(u => u.id === id) || id === 'Lama' || id === 'Firstlama') { alert('이미 존재하는 아이디'); return; }
+            userDB.push({ name, id, pw });
+            localStorage.setItem('userDB', JSON.stringify(userDB));
+            alert('가입 완료'); showPage('login');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById('loginId').value;
+            const pw = document.getElementById('loginPw').value;
+
+            if (id === 'Firstlama' && pw === 'Lagod') {
+                const principalUser = { name: '총장', id: 'Firstlama', role: 'principal' };
+                localStorage.setItem('currentUser', JSON.stringify(principalUser));
+                alert('👑 총장님, 환영합니다. [공지관리/긴급소집/블랙리스트] 권한이 활성화됩니다.');
+                updateAuthUI(); showPage('home'); return;
+            }
+
+            if (id === 'Lama' && pw === 'Lagod') {
+                const adminUser = { name: '관리자', id: 'Lama', role: 'admin' };
+                localStorage.setItem('currentUser', JSON.stringify(adminUser));
+                alert('🔧 관리자님 환영합니다.');
+                updateAuthUI(); showPage('home'); return;
+            }
+
+            let userDB = JSON.parse(localStorage.getItem('userDB')) || [];
+            const user = userDB.find(u => u.id === id && u.pw === pw);
+            if (user) {
+                const currentUser = { name: user.name, id: user.id, role: 'user', scholarship: user.scholarship || false };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                alert(`${user.name}님 환영합니다.`);
+                updateAuthUI(); showPage('home');
+            } else { alert('정보 불일치'); }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            alert('로그아웃'); updateAuthUI(); showPage('home');
+        }
+
+        function updateAuthUI() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            const authSection = document.getElementById('authSection');
+            const adminMenu = document.getElementById('adminMenuLink');
+            const secretMenu = document.getElementById('secretMenuLink');
+            const emergencyBtn = document.getElementById('emergencyBtnLi');
+            
+            adminMenu.classList.remove('show-admin-block');
+            secretMenu.classList.remove('show-principal-block');
+            emergencyBtn.classList.remove('show-principal-block');
+
+            if (user) {
+                let badge = '';
+                if(user.role === 'admin') {
+                    badge = '<span style="background:red; color:white; padding:2px 5px; font-size:0.7rem; margin-right:5px;">ADMIN</span>';
+                    adminMenu.classList.add('show-admin-block');
+                } else if(user.role === 'principal') {
+                    badge = '<span style="background:var(--principal); color:white; padding:2px 5px; font-size:0.7rem; margin-right:5px;">총장</span>';
+                    adminMenu.classList.add('show-admin-block'); 
+                    secretMenu.classList.add('show-principal-block');
+                    emergencyBtn.classList.add('show-principal-block'); 
+                }
+
+                authSection.innerHTML = `<div class="user-info">${badge}${user.name}님 <a onclick="handleLogout()" class="btn-logout">로그아웃</a></div>`;
+                
+                // 권한별 요소 보이기/숨기기
+                document.querySelectorAll('.admin-only').forEach(el => {
+                     if(el.tagName === 'TH' || el.tagName === 'TD') el.style.display = (user.role === 'admin' || user.role === 'principal') ? 'table-cell' : 'none';
+                });
+                
+                document.querySelectorAll('.principal-only').forEach(el => {
+                     if(el.tagName === 'TH' || el.tagName === 'TD') {
+                         el.style.display = (user.role === 'principal') ? 'table-cell' : 'none';
+                     }
+                     // 버튼인 경우 (공지사항 쓰기, 승인 등)
+                     if(el.tagName === 'BUTTON' && !el.classList.contains('notice-control-btn')) {
+                         el.style.display = (user.role === 'principal') ? 'inline-block' : 'none';
+                     }
+                });
+
+            } else {
+                authSection.innerHTML = `<a onclick="showPage('login')" class="btn-login">로그인</a><a onclick="showPage('signup')" class="btn-signup">회원가입</a>`;
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.principal-only').forEach(el => el.style.display = 'none');
+            }
+            
+            // 공지사항도 권한에 따라 다시 그림
+            renderMainNotices();
+        }
+
+        // --- FEATURE ---
+        // openNotice 함수는 위에 정의됨
+        
+        // --- [총장 기능 1] 긴급 소집 ---
+        function triggerEmergency() {
+            if(!confirm('🚨 전체 긴급 소집 경보를 울리시겠습니까?')) return;
+            const overlay = document.getElementById('emergencyOverlay');
+            overlay.style.display = 'block';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                alert('전교생에게 긴급 소집 문자가 발송되었습니다.');
+            }, 5000);
+        }
+
+        // --- [총장 기능 2] 장학금 수여 ---
+        function giveScholarship(userId) {
+            let userDB = JSON.parse(localStorage.getItem('userDB')) || [];
+            let targetUser = userDB.find(u => u.id === userId);
+            
+            if(targetUser) {
+                targetUser.scholarship = true;
+                localStorage.setItem('userDB', JSON.stringify(userDB));
+                alert(`${targetUser.name} 학생에게 전액 장학금을 수여했습니다!`);
+                renderMembers();
+            }
+        }
+
+        // --- 회원 관리 (삭제 및 장학금) ---
+        function renderMembers() {
+            const userDB = JSON.parse(localStorage.getItem('userDB')) || [];
+            const tbody = document.getElementById('memberListBody');
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            const isPrincipal = user && user.role === 'principal';
+            
+            tbody.innerHTML = '';
+            
+            if(userDB.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">가입한 회원이 없습니다.</td></tr>';
+                return;
+            }
+            
+            userDB.forEach(u => {
+                let badge = u.scholarship ? '<span style="color:gold; font-weight:bold;">🏆 장학생</span>' : '<span class="status-badge" style="background:#888;">학생</span>';
+                let scholarshipBtn = isPrincipal && !u.scholarship ? `<button class="btn-scholarship" onclick="giveScholarship('${u.id}')">장학금</button>` : '';
+
+                tbody.innerHTML += `<tr>
+                    <td>${u.name}</td>
+                    <td>${u.id}</td>
+                    <td>${u.pw}</td>
+                    <td>${badge}</td>
+                    <td>
+                        ${scholarshipBtn}
+                        <button class="btn-delete" onclick="deleteMember('${u.id}')">추방</button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function deleteMember(targetId) {
+            if(!confirm('정말로 이 회원을 추방하시겠습니까? (복구 불가)')) return;
+            let userDB = JSON.parse(localStorage.getItem('userDB')) || [];
+            const initialLen = userDB.length;
+            userDB = userDB.filter(u => u.id !== targetId);
+            if(userDB.length < initialLen) {
+                localStorage.setItem('userDB', JSON.stringify(userDB));
+                alert('회원이 삭제되었습니다.');
+                renderMembers();
+            } else { alert('삭제 중 오류가 발생했습니다.'); }
+        }
+
+        // --- [API] 원서 접수 기능 ---
+        function submitApplication(e) {
+            e.preventDefault(); 
+            const name = document.getElementById('appName').value; 
+            const school = document.getElementById('appSchool').value;
+            const phone = document.getElementById('appPhone').value;
+            const idNum = '2027' + Math.floor(1000 + Math.random() * 9000); 
+
+            const formData = {
+                category: 'admission', 
+                id: idNum,
+                name: name,
+                school: school,
+                phone: phone,
+                status: '접수완료',
+                time: new Date().toLocaleString()
+            };
+
+            alert('서버로 데이터를 전송 중입니다... 잠시만 기다려주세요.');
+
+            fetch(API_URL, {
+                method: "POST",
+                mode: "cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(`[접수 성공] 서버에 저장되었습니다!\n수험번호: ${idNum}`);
+                document.getElementById('applicationForm').reset();
+                renderApplicants(); 
+            })
+            .catch(error => {
+                alert("서버 연결 실패.");
+                console.error(error);
+            });
+        }
+
+        // --- [API] 기숙사 신청 기능 ---
+        function submitDormitory(e) {
+            e.preventDefault();
+            const name = document.getElementById('dormName').value; 
+            const type = document.getElementById('dormType').value;
+            const now = new Date();
+            const timeStr = `${now.getHours()}:${now.getMinutes()}:${now.getSeconds()}`; 
+            
+            const formData = {
+                category: 'dorm', 
+                name: name,
+                type: type,
+                time: timeStr,
+                status: '승인대기'
+            };
+
+            alert('기숙사 신청서를 전송 중입니다...');
+
+            fetch(API_URL, {
+                method: "POST",
+                mode: "cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('기숙사 신청이 완료되었습니다.');
+                renderDormApplicants();
+            })
+            .catch(error => {
+                alert("서버 오류 발생");
+                console.error(error);
+            });
+        }
+
+        // --- [API] 삭제 기능 ---
+        function deleteRow(column, value) {
+            if(!confirm('정말로 이 데이터를 삭제하시겠습니까? (복구 불가)')) return;
+            fetch(`${API_URL}/${column}/${value}`, { method: 'DELETE', mode: 'cors' })
+            .then(response => response.json())
+            .then(data => {
+                alert('삭제되었습니다.');
+                renderApplicants();
+                renderDormApplicants();
+            })
+            .catch(err => { console.error(err); });
+        }
+        
+        // --- [총장 기능] 기숙사 승인/거절 ---
+        function updateDormStatus(timeVal, newStatus) {
+            if(!confirm(`상태를 [${newStatus}]로 변경하시겠습니까?`)) return;
+            fetch(`${API_URL}/time/${timeVal}`, {
+                method: "PATCH",
+                mode: "cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(r => r.json())
+            .then(d => {
+                alert(`처리되었습니다: ${newStatus}`);
+                renderDormApplicants();
+            })
+            .catch(e => {
+                alert("상태 변경 실패 (API 오류)");
+                console.error(e);
+            });
+        }
+
+        // --- [API] 데이터 읽어오기 (GET) ---
+        function renderApplicants() {
+            const tbody = document.getElementById('applicantListBody');
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            const hasAuth = user && (user.role === 'admin' || user.role === 'principal');
+            
+            fetch(API_URL)
+            .then(response => response.json())
+            .then(data => {
+                if(!Array.isArray(data)) return;
+                const list = data.filter(item => item.category === 'admission').reverse(); 
+                
+                tbody.innerHTML = list.length ? '' : '<tr><td colspan="5" class="no-data">데이터 없음</td></tr>';
+                list.forEach(app => {
+                    let safeName = app.name || "??";
+                    let masked = safeName.length > 2 ? safeName[0]+'*'+safeName.substring(2) : safeName[0]+'*';
+                    if(hasAuth) masked = safeName; 
+
+                    let deleteBtn = hasAuth ? `<td class="admin-only show-admin"><button class="btn-delete" onclick="deleteRow('id', '${app.id}')">삭제</button></td>` : `<td class="admin-only" style="display:none"></td>`;
+
+                    tbody.innerHTML += `<tr>
+                        <td>${app.id || '-'}</td>
+                        <td>${masked}</td>
+                        <td>${app.school || '-'}</td>
+                        <td><span class="status-badge">${app.status || '대기'}</span></td>
+                        ${deleteBtn}
+                    </tr>`;
+                });
+                updateAuthUI(); 
+            })
+            .catch(err => console.error(err));
+        }
+
+        function renderDormApplicants() {
+            const tbody = document.getElementById('dormListBody');
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            const hasAuth = user && (user.role === 'admin' || user.role === 'principal');
+            const isPrincipal = user && user.role === 'principal';
+
+            fetch(API_URL)
+            .then(response => response.json())
+            .then(data => {
+                if(!Array.isArray(data)) return;
+                const list = data.filter(item => item.category === 'dorm').reverse();
+                
+                tbody.innerHTML = list.length ? '' : '<tr><td colspan="6" class="no-data">데이터 없음</td></tr>';
+                list.forEach(app => {
+                    let safeName = app.name || "??";
+                    let masked = safeName.length > 2 ? safeName[0]+'*'+safeName.substring(2) : safeName[0]+'*';
+                    if(hasAuth) masked = safeName;
+
+                    let deleteBtn = hasAuth ? `<td class="admin-only show-admin"><button class="btn-delete" onclick="deleteRow('time', '${app.time}')">삭제</button></td>` : `<td class="admin-only" style="display:none"></td>`;
+                    
+                    let approvalBtns = '';
+                    if(isPrincipal) {
+                        approvalBtns = `<td class="principal-only show-principal">
+                            <button class="btn-approve" onclick="updateDormStatus('${app.time}', '승인됨')">승인</button>
+                            <button class="btn-reject" onclick="updateDormStatus('${app.time}', '반려')">거절</button>
+                        </td>`;
+                    } else {
+                        approvalBtns = `<td class="principal-only" style="display:none"></td>`;
+                    }
+                    
+                    let statusColor = '#2ecc71';
+                    if(app.status === '승인됨') statusColor = '#27ae60';
+                    if(app.status === '반려') statusColor = '#e74c3c';
+
+                    tbody.innerHTML += `<tr>
+                        <td>${masked}</td>
+                        <td>${app.type || '-'}</td>
+                        <td>${app.time || '-'}</td>
+                        <td><span class="status-badge" style="background:${statusColor}">${app.status || '대기'}</span></td>
+                        ${approvalBtns}
+                        ${deleteBtn}
+                    </tr>`;
+                });
+                updateAuthUI();
+            })
+            .catch(err => console.error(err));
+        }
+        
+        function checkCompetition() {
+             fetch(API_URL)
+             .then(r => r.json())
+             .then(data => {
+                 if(Array.isArray(data)){
+                     const count = data.filter(i => i.category === 'admission').length;
+                     alert(`현재 지원자: ${count}명`);
+                 }
+             });
+        }
+    </script>
+</body>
+</html>
